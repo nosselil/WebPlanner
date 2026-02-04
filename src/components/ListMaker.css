@@ -1,0 +1,265 @@
+.list-maker {
+  display: flex;
+  gap: 10rem;
+  min-height: 320px;
+}
+
+.list-sidebar {
+  flex-shrink: 0;
+  width: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.list-input-row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.list-name-input {
+  flex: 1;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.875rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  background: #fff;
+  outline: none;
+}
+
+.list-name-input:focus {
+  border-color: #999;
+}
+
+.list-tabs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.list-tabs li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.list-tab {
+  flex: 1;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.875rem;
+  text-align: left;
+  color: #666;
+  border-radius: 8px;
+  transition: all 0.15s;
+}
+
+.list-tab:hover {
+  color: #1a1a1a;
+  background: #f0f0f0;
+}
+
+.list-tab.active {
+  color: #1a1a1a;
+  background: #e5e5e5;
+}
+
+.list-tab-remove {
+  opacity: 0;
+  padding: 0.4rem;
+  font-size: 1rem;
+  color: #999;
+  transition: opacity 0.15s;
+}
+
+.list-tabs li:hover .list-tab-remove {
+  opacity: 1;
+}
+
+.list-tab-remove:hover {
+  color: #c00;
+}
+
+.list-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.list-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.list-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.btn-copy-all {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #666;
+  background: #f5f5f5;
+  border-radius: 8px;
+  transition: all 0.15s;
+}
+
+.btn-copy-all:hover:not(:disabled) {
+  background: #eee;
+  color: #1a1a1a;
+}
+
+.btn-copy-all:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.list-maker-toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.6rem 1.25rem;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 0.875rem;
+  border-radius: 8px;
+  z-index: 100;
+  animation: list-toast-in 0.2s ease;
+}
+
+@keyframes list-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.list-add-area {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.list-add-area .btn-add {
+  align-self: flex-start;
+}
+
+.list-item-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.9375rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  background: #fff;
+  outline: none;
+  resize: vertical;
+  min-height: 4rem;
+}
+
+.list-item-input:focus {
+  border-color: #999;
+}
+
+.list-item-input::placeholder {
+  color: #aaa;
+}
+
+.list-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.list-item-row {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f5f5f5;
+  cursor: grab;
+}
+
+.list-item-row:active {
+  cursor: grabbing;
+}
+
+.list-item-row.dragging {
+  opacity: 0.5;
+}
+
+.list-marker {
+  flex-shrink: 0;
+  width: 2rem;
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.list-item-text {
+  flex: 1;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.list-item-text-edit {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.9375rem;
+  font-family: inherit;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  outline: none;
+}
+
+.list-item-text-edit:focus {
+  border-color: #999;
+}
+
+@media (max-width: 768px) {
+  .list-maker {
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .list-sidebar {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .list-tabs {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .list-item-row {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+}

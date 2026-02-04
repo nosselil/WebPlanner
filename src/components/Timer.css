@@ -1,0 +1,109 @@
+.timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3rem 0;
+}
+
+.timer-rests {
+  width: 100%;
+  max-width: 320px;
+  margin-top: 3rem;
+  text-align: left;
+}
+
+.timer-rests-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #666;
+  margin: 0 0 0.75rem;
+}
+
+.timer-rests-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.timer-rest-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 10px;
+}
+
+.timer-rest-time {
+  font-size: 1rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-rest-pauses {
+  font-size: 0.8125rem;
+  color: #666;
+  flex: 1;
+}
+
+.timer-rest-remove {
+  width: 24px;
+  height: 24px;
+  color: #999;
+  font-size: 1.25rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: color 0.15s, background 0.15s;
+}
+
+.timer-rest-remove:hover {
+  color: #c00;
+  background: #fee;
+}
+
+.timer-display {
+  font-size: clamp(2.5rem, 10vw, 4rem);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: #1a1a1a;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-controls {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.timer-btn {
+  padding: 0.75rem 1.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: all 0.15s;
+}
+
+.timer-btn.primary {
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.timer-btn.primary:hover {
+  background: #333;
+}
+
+.timer-btn:not(.primary) {
+  background: #f0f0f0;
+  color: #333;
+}
+
+.timer-btn:not(.primary):hover {
+  background: #e5e5e5;
+}

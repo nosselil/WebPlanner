@@ -1,0 +1,200 @@
+.admin {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  position: relative;
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.admin-user-id {
+  font-size: 0.75rem;
+  color: #666;
+  padding: 0.2rem 0.5rem;
+  background: #f0f0f0;
+  border-radius: 4px;
+}
+
+.admin-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.admin-signout {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  background: #f0f0f0;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.admin-signout:hover {
+  background: #e0e0e0;
+}
+
+.admin-toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.6rem 1.25rem;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 0.875rem;
+  border-radius: 8px;
+  z-index: 100;
+}
+
+.admin-section h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.admin-hint {
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.admin-lock-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.admin-lock-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.admin-lock-label {
+  min-width: 5rem;
+  text-transform: capitalize;
+}
+
+.admin-toggle {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.875rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.admin-toggle.locked {
+  border-color: #c00;
+  background: #fee;
+  color: #c00;
+}
+
+.admin-toggle:hover:not(:disabled) {
+  border-color: #999;
+}
+
+.admin-add-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.admin-input {
+  flex: 1;
+  min-width: 12rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.admin-select {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.admin-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  background: #1a1a1a;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.admin-btn:hover:not(:disabled) {
+  background: #333;
+}
+
+.admin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.admin-list-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #eee;
+  font-size: 0.875rem;
+}
+
+.admin-list-user {
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  color: #555;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-list-section {
+  flex-shrink: 0;
+  text-transform: capitalize;
+}
+
+.admin-remove {
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+  color: #999;
+  font-size: 1.25rem;
+  line-height: 1;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.admin-remove:hover:not(:disabled) {
+  color: #c00;
+  background: #fee;
+}
+
+.admin-empty {
+  margin: 0;
+  color: #888;
+  font-size: 0.9375rem;
+}
