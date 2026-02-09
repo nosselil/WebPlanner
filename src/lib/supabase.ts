@@ -19,6 +19,7 @@ export type PlannerData = {
   lists: unknown[]
   saved: unknown[]
   timerRests: unknown[]
+  projects?: unknown[]
   chatMessages?: { role: 'user' | 'assistant'; content: string }[]
   exportedAt?: string
 }
@@ -28,6 +29,7 @@ const STORAGE_KEYS = {
   lists: 'planner-lists',
   saved: 'planner-saved',
   timerRests: 'planner-timer-rests',
+  projects: 'planner-projects',
   chatMessages: 'planner-chat-messages',
 } as const
 
@@ -37,6 +39,7 @@ export function getPlannerDataFromStorage(): PlannerData {
     lists: JSON.parse(localStorage.getItem(STORAGE_KEYS.lists) || '[]'),
     saved: JSON.parse(localStorage.getItem(STORAGE_KEYS.saved) || '[]'),
     timerRests: JSON.parse(localStorage.getItem(STORAGE_KEYS.timerRests) || '[]'),
+    projects: JSON.parse(localStorage.getItem(STORAGE_KEYS.projects) || '[]'),
     chatMessages: JSON.parse(localStorage.getItem(STORAGE_KEYS.chatMessages) || '[]'),
     exportedAt: new Date().toISOString(),
   }
@@ -47,17 +50,19 @@ export function writePlannerDataToStorage(data: PlannerData) {
   if (Array.isArray(data.lists)) localStorage.setItem(STORAGE_KEYS.lists, JSON.stringify(data.lists))
   if (Array.isArray(data.saved)) localStorage.setItem(STORAGE_KEYS.saved, JSON.stringify(data.saved))
   if (Array.isArray(data.timerRests)) localStorage.setItem(STORAGE_KEYS.timerRests, JSON.stringify(data.timerRests))
+  if (Array.isArray(data.projects)) localStorage.setItem(STORAGE_KEYS.projects, JSON.stringify(data.projects))
   if (Array.isArray(data.chatMessages)) localStorage.setItem(STORAGE_KEYS.chatMessages, JSON.stringify(data.chatMessages))
 }
 
-/** True if payload has at least one todo, list, saved item, timer rest, or chat message. */
+/** True if payload has at least one todo, list, saved item, timer rest, project, or chat message. */
 export function hasPlannerContent(data: PlannerData): boolean {
   const todos = Array.isArray(data.todos) ? data.todos.length : 0
   const lists = Array.isArray(data.lists) ? data.lists.length : 0
   const saved = Array.isArray(data.saved) ? data.saved.length : 0
   const timerRests = Array.isArray(data.timerRests) ? data.timerRests.length : 0
+  const projects = Array.isArray(data.projects) ? data.projects.length : 0
   const chat = Array.isArray(data.chatMessages) ? data.chatMessages.length : 0
-  return todos > 0 || lists > 0 || saved > 0 || timerRests > 0 || chat > 0
+  return todos > 0 || lists > 0 || saved > 0 || timerRests > 0 || projects > 0 || chat > 0
 }
 
 export async function pullPlannerData(): Promise<{ data: PlannerData | null; error: string | null }> {
@@ -205,12 +210,53 @@ export async function removeFromAllowlist(userId: string, section: string): Prom
 }
 
 // All section IDs (match App tabs)
-export const LOCKABLE_SECTIONS = ['todo', 'timer', 'lists', 'saver', 'chat'] as const
+export const LOCKABLE_SECTIONS = ['todo', 'timer', 'lists', 'saver', 'projects', 'chat'] as const
 
 export const SECTION_LABELS: Record<string, string> = {
   todo: 'To-Do',
   timer: 'Timer',
   lists: 'Lists',
   saver: 'Saver',
+  projects: 'Projects',
   chat: 'Chat',
+}
+
+// Analytics (table: analytics_events, see supabase/analytics.sql)
+export type AnalyticsEventRow = {
+  id: number
+  user_id: string
+  email: string | null
+  wallet_or_id: string | null
+  event_type: string
+  section: string | null
+  created_at: string
+}
+
+export async function trackAnalyticsEvent(params: {
+  userId: string
+  email?: string | null
+  walletOrId?: string | null
+  eventType: 'visit' | 'section_view'
+  section?: string | null
+}): Promise<void> {
+  if (!supabase) return
+  const { userId, email, walletOrId, eventType, section } = params
+  await supabase.from('analytics_events').insert({
+    user_id: userId,
+    email: email ?? null,
+    wallet_or_id: walletOrId ?? null,
+    event_type: eventType,
+    section: section ?? null,
+  })
+}
+
+export async function getAnalyticsEvents(): Promise<{ data: AnalyticsEventRow[]; error: string | null }> {
+  if (!supabase) return { data: [], error: 'Supabase not configured' }
+  const { data, error } = await supabase
+    .from('analytics_events')
+    .select('id, user_id, email, wallet_or_id, event_type, section, created_at')
+    .order('created_at', { ascending: false })
+    .limit(500)
+  if (error) return { data: [], error: error.message }
+  return { data: (data ?? []) as AnalyticsEventRow[], error: null }
 }

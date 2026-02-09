@@ -3,6 +3,7 @@ import TodoList from './components/TodoList'
 import Timer from './components/Timer'
 import ListMaker from './components/ListMaker'
 import Saver from './components/Saver'
+import Project from './components/Project'
 import Chat, { type Message } from './components/Chat'
 import AdminDashboard from './components/AdminDashboard'
 import {
@@ -15,6 +16,7 @@ import {
   pushPlannerData,
   getSectionsAccess,
   hasPlannerContent,
+  trackAnalyticsEvent,
 } from './lib/supabase'
 import './App.css'
 
@@ -32,7 +34,7 @@ function loadChatFromStorage(): Message[] {
   }
 }
 
-type Tab = 'todo' | 'timer' | 'lists' | 'saver' | 'chat'
+type Tab = 'todo' | 'timer' | 'lists' | 'saver' | 'projects' | 'chat'
 
 function App() {
   const [activeTab, setActiveTab] = useState<Tab>('todo')
@@ -44,7 +46,6 @@ function App() {
   const [authEmail, setAuthEmail] = useState('')
   const [authPassword, setAuthPassword] = useState('')
   const [authError, setAuthError] = useState<string | null>(null)
-  const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'ok' | 'error'>('idle')
   const [syncError, setSyncError] = useState<string | null>(null)
   const [sectionAllowed, setSectionAllowed] = useState<Record<string, boolean>>({})
   const [upgradeStatus, setUpgradeStatus] = useState<'none' | 'success' | 'error'>('none')
@@ -52,6 +53,7 @@ function App() {
   const hasPulledRef = useRef(false)
   const walletSyncToSupabaseRef = useRef(false)
   const walletCacheRef = useRef<Record<string, string>>({})
+  const analyticsVisitSentRef = useRef(false)
 
   const isAdmin = !!(authUser && (authUser.id === ADMIN_UID || authUser.email === ADMIN_EMAIL))
   // Only show "Signed in as <email>" when user has a real email (e.g. added to wallet); wallet-only shows address only
@@ -106,18 +108,36 @@ function App() {
     }
   }, [])
 
-  // Ensure the \"Saved to your account\" confirmation always disappears
-  // even if some code path forgets to reset syncStatus back to idle.
-  useEffect(() => {
-    if (syncStatus !== 'ok') return
-    const timeout = setTimeout(() => setSyncStatus('idle'), 3000)
-    return () => clearTimeout(timeout)
-  }, [syncStatus])
-
   // Persist chat to localStorage when it changes
   useEffect(() => {
     localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatMessages))
   }, [chatMessages])
+
+  // Analytics: track visit once per session when user logs in (non-admin)
+  useEffect(() => {
+    if (!authUser || isAdmin || analyticsVisitSentRef.current) return
+    analyticsVisitSentRef.current = true
+    const walletOrId = hasRealEmail ? null : (displayWallet ?? authUser.id.slice(0, 8) + '…')
+    trackAnalyticsEvent({
+      userId: authUser.id,
+      email: authUser.email ?? null,
+      walletOrId,
+      eventType: 'visit',
+    })
+  }, [authUser, isAdmin, hasRealEmail, displayWallet])
+
+  // Analytics: track which section/tool the user views
+  useEffect(() => {
+    if (!authUser || isAdmin) return
+    const walletOrId = hasRealEmail ? null : (displayWallet ?? authUser.id.slice(0, 8) + '…')
+    trackAnalyticsEvent({
+      userId: authUser.id,
+      email: authUser.email ?? null,
+      walletOrId,
+      eventType: 'section_view',
+      section: activeTab,
+    })
+  }, [activeTab, authUser, isAdmin, hasRealEmail, displayWallet])
 
   // Supabase auth: listen for session and pull data on first load when logged in
   useEffect(() => {
@@ -257,56 +277,32 @@ function App() {
   // Redirect away if user is on a locked section they can't access
   useEffect(() => {
     if (sectionAllowed[activeTab] === false) {
-      const firstAllowed = (['todo', 'timer', 'lists', 'saver', 'chat'] as Tab[]).find((t) => sectionAllowed[t] !== false)
+      const firstAllowed = (['todo', 'timer', 'lists', 'saver', 'projects', 'chat'] as Tab[]).find((t) => sectionAllowed[t] !== false)
       setActiveTab(firstAllowed ?? 'todo')
     }
   }, [activeTab, sectionAllowed])
 
-  // Auto-sync: push immediately on login, then every 60s and on tab hide; pull when tab becomes visible
+  // Auto-sync: push immediately on login, then every 5s and on tab hide. No pull/reload on tab visible so user stays on current tab.
   useEffect(() => {
     if (!supabase || !authUser || isAdmin) return
-    let lastHidden = 0
-    const push = (showConfirmation = false) => {
-      const payload = { ...getPlannerDataFromStorage(), exportedAt: new Date().toISOString() }
+    const push = () => {
+      const payload = { ...getPlannerDataFromStorage(), chatMessages, exportedAt: new Date().toISOString() }
       pushPlannerData(payload).then(({ error }) => {
         if (error) setSyncError(error)
-        else if (showConfirmation) {
-          setSyncStatus('ok')
-          setTimeout(() => setSyncStatus('idle'), 3000)
-        }
+        else setSyncError(null)
       })
     }
-    push(true) // save on login; show "Saved" briefly (background push every 60s does not)
-    const pullAndReload = () => {
-      const now = Date.now()
-      if (lastHidden === 0 || now - lastHidden < 3000) return
-      pullPlannerData().then(({ data, error }) => {
-        if (error) return
-        const local = getPlannerDataFromStorage()
-        if (data && hasPlannerContent(data)) {
-          writePlannerDataToStorage(data)
-          window.location.reload()
-        } else if (hasPlannerContent(local)) {
-          // Server empty or null: push local so DB keeps it; never overwrite user data with empty
-          pushPlannerData({ ...local, exportedAt: new Date().toISOString() }).then(() => {})
-        }
-      })
-    }
-    const interval = setInterval(push, 60_000)
+    push()
+    const interval = setInterval(push, 5_000)
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') {
-        lastHidden = Date.now()
-        push()
-      } else {
-        pullAndReload()
-      }
+      if (document.visibilityState === 'hidden') push()
     }
     document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
       clearInterval(interval)
       document.removeEventListener('visibilitychange', onVisibilityChange)
     }
-  }, [authUser, isAdmin])
+  }, [authUser, isAdmin, chatMessages])
 
   const handleSignInWithWeb3 = async (chain: 'ethereum' | 'solana') => {
     if (!supabase) return
@@ -382,10 +378,7 @@ function App() {
         const payload = { ...getPlannerDataFromStorage(), exportedAt: new Date().toISOString() }
         const { error: pushErr } = await pushPlannerData(payload)
         if (pushErr) setSyncError(pushErr)
-        else {
-          setSyncStatus('ok')
-          setTimeout(() => setSyncStatus('idle'), 3000)
-        }
+        else setSyncError(null)
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Wallet sign-in failed'
@@ -452,32 +445,12 @@ function App() {
     localStorage.removeItem('planner-lists')
     localStorage.removeItem('planner-saved')
     localStorage.removeItem('planner-timer-rests')
+    localStorage.removeItem('planner-projects')
     localStorage.removeItem('planner-chat-messages')
     setChatMessages([])
     setIsPro(false)
     setSettingsOpen(false)
     window.location.reload()
-  }
-
-  const handleSyncNow = async () => {
-    if (!supabase || !authUser) return
-    setSyncStatus('syncing')
-    setSyncError(null)
-    setAuthError(null)
-    const payload = {
-      ...getPlannerDataFromStorage(),
-      chatMessages,
-      exportedAt: new Date().toISOString(),
-    }
-    const { error } = await pushPlannerData(payload)
-    setSyncStatus(error ? 'error' : 'ok')
-    if (error) {
-      setSyncError(error)
-      setAuthError(error)
-    } else {
-      setSyncError(null)
-      setTimeout(() => setSyncStatus('idle'), 3000)
-    }
   }
 
   const handleUpgradeToPro = async () => {
@@ -518,6 +491,7 @@ function App() {
       lists: JSON.parse(localStorage.getItem('planner-lists') || '[]'),
       saved: JSON.parse(localStorage.getItem('planner-saved') || '[]'),
       timerRests: JSON.parse(localStorage.getItem('planner-timer-rests') || '[]'),
+      projects: JSON.parse(localStorage.getItem('planner-projects') || '[]'),
       chatMessages,
       exportedAt: new Date().toISOString(),
     }
@@ -543,6 +517,7 @@ function App() {
         if (Array.isArray(data.lists)) localStorage.setItem('planner-lists', JSON.stringify(data.lists))
         if (Array.isArray(data.saved)) localStorage.setItem('planner-saved', JSON.stringify(data.saved))
         if (Array.isArray(data.timerRests)) localStorage.setItem('planner-timer-rests', JSON.stringify(data.timerRests))
+        if (Array.isArray(data.projects)) localStorage.setItem('planner-projects', JSON.stringify(data.projects))
         if (Array.isArray(data.chatMessages)) localStorage.setItem('planner-chat-messages', JSON.stringify(data.chatMessages))
         window.location.reload()
       } catch {
@@ -575,9 +550,9 @@ function App() {
           </button>
         </h1>
         <nav className="nav">
-          {(['todo', 'timer', 'lists', 'saver', 'chat'] as Tab[]).map((tab) => {
+          {(['todo', 'timer', 'lists', 'saver', 'projects', 'chat'] as Tab[]).map((tab) => {
             const locked = sectionAllowed[tab] === false
-            const label = { todo: 'To-Do', timer: 'Timer', lists: 'Lists', saver: 'Saver', chat: 'Chat' }[tab]
+            const label = { todo: 'To-Do', timer: 'Timer', lists: 'Lists', saver: 'Saver', projects: 'Projects', chat: 'Chat' }[tab]
             return (
               <button
                 key={tab}
@@ -607,6 +582,7 @@ function App() {
           <ListMaker focusListId={focusListId} onFocusApplied={onFocusApplied} />
         )}
         {activeTab === 'saver' && <Saver />}
+        {activeTab === 'projects' && <Project />}
         {activeTab === 'chat' && (
           <Chat
             messages={chatMessages}
@@ -660,13 +636,7 @@ function App() {
                       {syncError}
                     </p>
                   )}
-                  {syncStatus === 'ok' && !syncError && (
-                    <p className="settings-sync-ok">Saving to your account</p>
-                  )}
-                  <p className="settings-sync-hint">Data is saved to your account automatically; use Sync now to save immediately.</p>
-                  <button type="button" className="settings-popup-btn" onClick={handleSyncNow} disabled={syncStatus === 'syncing'}>
-                    {syncStatus === 'syncing' ? 'Syncing…' : 'Sync now'}
-                  </button>
+                  <p className="settings-sync-hint">Data is saved to your account automatically every few seconds.</p>
                   {false && !(isPro || upgradeStatus === 'success') && (
                     <button
                       type="button"

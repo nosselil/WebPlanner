@@ -1,0 +1,284 @@
+.project {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.project-create {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.project-create-input {
+  flex: 1;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.9375rem;
+  font-family: inherit;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  outline: none;
+}
+
+.project-create-input:focus {
+  border-color: #0052FF;
+}
+
+.project-create-btn {
+  padding: 0.6rem 1rem;
+  font-size: 0.875rem;
+  font-family: inherit;
+  font-weight: 500;
+  color: #fff;
+  background: #0052FF;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.project-create-btn:hover {
+  background: #0041cc;
+}
+
+.project-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  /* Prevent cards in the same row from stretching to the tallest card */
+  align-items: start;
+}
+
+.project-card {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.project-card.dragging {
+  opacity: 0.65;
+  border-color: #bbb;
+}
+
+.project-card:hover {
+  border-color: #e0e0e0;
+}
+
+.project-card.expanded {
+  border-color: #0052FF;
+  box-shadow: 0 4px 16px rgba(0, 82, 255, 0.08);
+}
+
+.project-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 1rem 1rem 1.25rem;
+  cursor: pointer;
+  min-height: 52px;
+}
+
+.project-card-title {
+  flex: 1;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-card-stats {
+  font-size: 0.75rem;
+  color: #888;
+  flex-shrink: 0;
+}
+
+.project-card-remove {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  color: #999;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.project-card-remove:hover {
+  color: #c00;
+  background: #fee;
+}
+
+.project-card-body {
+  padding: 0 1rem 1rem;
+  border-top: 1px solid #f0f0f0;
+}
+
+.project-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.project-step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+
+.project-step.dragging {
+  opacity: 0.65;
+}
+
+.project-step:hover {
+  background: #f9f9f9;
+}
+
+.project-step-check {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 50%;
+  padding: 0;
+}
+
+.project-step-check:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.project-step-circle {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #bbb;
+  border-radius: 50%;
+  display: block;
+}
+
+.project-step-half {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #f59e0b;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #f59e0b 50%, transparent 50%);
+  display: block;
+}
+
+.project-step-checkmark {
+  width: 18px;
+  height: 18px;
+  color: #22c55e;
+}
+
+.project-step-text {
+  flex: 1;
+  font-size: 0.9rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+
+.project-step-text.done {
+  color: #888;
+  text-decoration: line-through;
+}
+
+.project-step-input {
+  flex: 1;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+  border: 1px solid #0052FF;
+  border-radius: 4px;
+  outline: none;
+  min-width: 0;
+}
+
+.project-step-remove {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  color: #999;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.project-step-remove:hover {
+  color: #c00;
+  background: #fee;
+}
+
+.project-add-step {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.project-add-step-input {
+  flex: 1;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.875rem;
+  font-family: inherit;
+  border: 1px dashed #ddd;
+  border-radius: 6px;
+  outline: none;
+}
+
+.project-add-step-input:focus {
+  border-color: #0052FF;
+  border-style: solid;
+}
+
+.project-add-step-btn {
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8125rem;
+  font-family: inherit;
+  color: #666;
+  background: #f5f5f5;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.project-add-step-btn:hover {
+  background: #eee;
+  color: #333;
+}
+
+.project-empty {
+  color: #888;
+  font-size: 0.9375rem;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .project-cards {
+    grid-template-columns: 1fr;
+  }
+}

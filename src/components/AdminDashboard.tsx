@@ -8,6 +8,8 @@ import {
   getAllowlist,
   addToAllowlist,
   removeFromAllowlist,
+  getAnalyticsEvents,
+  type AnalyticsEventRow,
 } from '../lib/supabase'
 import './AdminDashboard.css'
 
@@ -23,6 +25,8 @@ function AdminDashboard({ onSignOut, userId }: AdminDashboardProps) {
   const [addSection, setAddSection] = useState('all')
   const [message, setMessage] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [analytics, setAnalytics] = useState<AnalyticsEventRow[]>([])
+  const [analyticsError, setAnalyticsError] = useState<string | null>(null)
 
   const load = async () => {
     if (!supabase) return
@@ -35,8 +39,18 @@ function AdminDashboard({ onSignOut, userId }: AdminDashboardProps) {
     setAllowlist(list)
   }
 
+  const loadAnalytics = async () => {
+    const { data, error } = await getAnalyticsEvents()
+    if (error) setAnalyticsError(error)
+    else {
+      setAnalyticsError(null)
+      setAnalytics(data)
+    }
+  }
+
   useEffect(() => {
     load()
+    loadAnalytics()
   }, [])
 
   const showMessage = (msg: string) => {
@@ -182,6 +196,64 @@ function AdminDashboard({ onSignOut, userId }: AdminDashboardProps) {
           ))}
         </ul>
         {allowlist.length === 0 && <p className="admin-empty">No entries</p>}
+      </section>
+
+      <section className="admin-section">
+        <h2>Analytics</h2>
+        <p className="admin-hint">Visits and section usage (last 500 events). Run supabase/analytics.sql if the table does not exist.</p>
+        {analyticsError && <p className="admin-auth-error">{analyticsError}</p>}
+        {!analyticsError && analytics.length > 0 && (
+          <>
+            <div className="admin-analytics-stats">
+              <div className="admin-stat">
+                <span className="admin-stat-value">{new Set(analytics.map((e) => e.user_id)).size}</span>
+                <span className="admin-stat-label">Unique users</span>
+              </div>
+              <div className="admin-stat">
+                <span className="admin-stat-value">{analytics.filter((e) => e.event_type === 'visit').length}</span>
+                <span className="admin-stat-label">Visits</span>
+              </div>
+              <div className="admin-stat">
+                <span className="admin-stat-value">{analytics.filter((e) => e.event_type === 'section_view').length}</span>
+                <span className="admin-stat-label">Section views</span>
+              </div>
+            </div>
+            <div className="admin-analytics-sections">
+              {LOCKABLE_SECTIONS.map((section) => {
+                const count = analytics.filter((e) => e.event_type === 'section_view' && e.section === section).length
+                if (count === 0) return null
+                return (
+                  <span key={section} className="admin-section-badge">
+                    {SECTION_LABELS[section] ?? section}: {count}
+                  </span>
+                )
+              })}
+            </div>
+            <div className="admin-analytics-table-wrap">
+              <table className="admin-analytics-table">
+                <thead>
+                  <tr>
+                    <th>When</th>
+                    <th>User (email or id)</th>
+                    <th>Event</th>
+                    <th>Section</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {analytics.slice(0, 100).map((e) => (
+                    <tr key={e.id}>
+                      <td>{new Date(e.created_at).toLocaleString()}</td>
+                      <td>{e.email ?? e.wallet_or_id ?? e.user_id.slice(0, 8) + '…'}</td>
+                      <td>{e.event_type}</td>
+                      <td>{e.section ? (SECTION_LABELS[e.section] ?? e.section) : '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+        {!analyticsError && analytics.length === 0 && <p className="admin-empty">No analytics events yet.</p>}
       </section>
     </div>
   )

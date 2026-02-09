@@ -314,3 +314,82 @@
     min-width: 180px;
   }
 }
+
+/* Hidden folder password prompt */
+.saver-hidden-prompt-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+
+.saver-hidden-prompt {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1.5rem;
+  max-width: 320px;
+  width: calc(100% - 2rem);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+}
+
+.saver-hidden-prompt h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.saver-hidden-prompt-hint {
+  margin: 0 0 1rem;
+  font-size: 0.8125rem;
+  color: #666;
+}
+
+.saver-hidden-password-input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.9375rem;
+  font-family: inherit;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  box-sizing: border-box;
+}
+
+.saver-hidden-password-input:focus {
+  outline: none;
+  border-color: #0052FF;
+}
+
+.saver-hidden-password-error {
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  color: #c00;
+}
+
+.saver-hidden-prompt-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.saver-hidden-prompt-actions .btn-add {
+  flex: 1;
+}
+
+.saver-hidden-prompt-cancel {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-family: inherit;
+  background: #f0f0f0;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #555;
+}
+
+.saver-hidden-prompt-cancel:hover {
+  background: #e5e5e5;
+}

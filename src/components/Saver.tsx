@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import { supabase } from '../lib/supabase'
 import './Saver.css'
 
 const CATEGORY_DEFS = [
@@ -55,7 +56,19 @@ function Saver() {
   const [draggingItemId, setDraggingItemId] = useState<string | null>(null)
   const [categoryHover, setCategoryHover] = useState<CategoryId | null>(null)
   const [categoryFilter, setCategoryFilter] = useState<CategoryId | null>(null)
+  const [hiddenUnlocked, setHiddenUnlocked] = useState(false)
+  const [showHiddenPasswordPrompt, setShowHiddenPasswordPrompt] = useState(false)
+  const [hiddenPassword, setHiddenPassword] = useState('')
+  const [hiddenPasswordError, setHiddenPasswordError] = useState<string | null>(null)
+  const [authUser, setAuthUser] = useState<{ email?: string } | null>(null)
   const copyFeedbackTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
+  useEffect(() => {
+    if (!supabase) return
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      setAuthUser(user ? { email: user.email ?? undefined } : null)
+    })
+  }, [])
 
   useEffect(() => {
     saveToStorage(items)
@@ -235,12 +248,59 @@ function Saver() {
     category ? CATEGORY_DEFS.find((cat) => cat.id === category)?.label ?? null : null
 
   const handleCategoryCardClick = (category: CategoryId) => {
+    if (category === 'hidden') {
+      if (categoryFilter === 'hidden') {
+        setCategoryFilter(null)
+        return
+      }
+      if (!authUser) {
+        showCopyFeedback('Sign in to access Hidden')
+        return
+      }
+      if (!authUser.email) {
+        showCopyFeedback('Hidden requires email sign-in')
+        return
+      }
+      if (hiddenUnlocked) {
+        setCategoryFilter('hidden')
+        return
+      }
+      setShowHiddenPasswordPrompt(true)
+      setHiddenPassword('')
+      setHiddenPasswordError(null)
+      return
+    }
     setCategoryFilter((prev) => (prev === category ? null : category))
   }
 
-  const displayedItems = categoryFilter
-    ? items.filter((item) => item.category === categoryFilter)
-    : items
+  const handleHiddenPasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!supabase || !authUser?.email || !hiddenPassword.trim()) return
+    setHiddenPasswordError(null)
+    const { error } = await supabase.auth.signInWithPassword({
+      email: authUser.email,
+      password: hiddenPassword.trim(),
+    })
+    if (error) {
+      setHiddenPasswordError('Wrong password')
+      return
+    }
+    setHiddenUnlocked(true)
+    setShowHiddenPasswordPrompt(false)
+    setHiddenPassword('')
+    setCategoryFilter('hidden')
+  }
+
+  const displayedItems = useMemo(() => {
+    if (categoryFilter === 'hidden') {
+      if (!hiddenUnlocked) return []
+      return items.filter((item) => item.category === 'hidden')
+    }
+    if (categoryFilter) {
+      return items.filter((item) => item.category === categoryFilter)
+    }
+    return items.filter((item) => item.category !== 'hidden')
+  }, [items, categoryFilter, hiddenUnlocked])
 
   const handleItemClick = async (item: SavedItem) => {
     if (item.type === 'file') {
@@ -314,6 +374,43 @@ function Saver() {
           </div>
         </div>
       </section>
+
+      {showHiddenPasswordPrompt && (
+        <div className="saver-hidden-prompt-overlay" role="dialog" aria-labelledby="hidden-prompt-title">
+          <div className="saver-hidden-prompt">
+            <h3 id="hidden-prompt-title">Enter your account password</h3>
+            <p className="saver-hidden-prompt-hint">Required to view Hidden items</p>
+            <form onSubmit={handleHiddenPasswordSubmit}>
+              <input
+                type="password"
+                className="saver-hidden-password-input"
+                placeholder="Password"
+                value={hiddenPassword}
+                onChange={(e) => setHiddenPassword(e.target.value)}
+                autoFocus
+                autoComplete="current-password"
+              />
+              {hiddenPasswordError && (
+                <p className="saver-hidden-password-error" role="alert">{hiddenPasswordError}</p>
+              )}
+              <div className="saver-hidden-prompt-actions">
+                <button type="submit" className="btn-add">Unlock</button>
+                <button
+                  type="button"
+                  className="saver-hidden-prompt-cancel"
+                  onClick={() => {
+                    setShowHiddenPasswordPrompt(false)
+                    setHiddenPassword('')
+                    setHiddenPasswordError(null)
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       <section className="saver-saved">
         <h2 className="saver-section-title">Saved</h2>

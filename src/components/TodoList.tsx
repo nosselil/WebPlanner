@@ -49,12 +49,14 @@ function loadSavedForLink(): { id: string; content: string; name?: string; type:
   try {
     const s = localStorage.getItem(SAVED_STORAGE_KEY)
     const items = s ? JSON.parse(s) : []
-    return items.map((i: { id: string; content: string; name?: string; type: string }) => ({
-      id: i.id,
-      content: i.type === 'file' ? i.name : i.content,
-      name: i.name,
-      type: i.type,
-    }))
+    return items
+      .filter((i: { category?: string }) => i.category !== 'hidden')
+      .map((i: { id: string; content: string; name?: string; type: string }) => ({
+        id: i.id,
+        content: i.type === 'file' ? i.name : i.content,
+        name: i.name,
+        type: i.type,
+      }))
   } catch {
     return []
   }
@@ -102,6 +104,10 @@ function TodoList({ onNavigateToList }: TodoListProps) {
       const saved = JSON.parse(localStorage.getItem(SAVED_STORAGE_KEY) || '[]')
       const item = saved.find((i: { id: string }) => i.id === link.id)
       if (item) {
+        if (item.category === 'hidden') {
+          alert('This item is in Hidden. Open Saver and unlock Hidden to access it.')
+          return
+        }
         if (item.type === 'file' && item.name) {
           const binary = atob(item.content)
           const bytes = new Uint8Array(binary.length)
